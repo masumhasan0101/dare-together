@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130d20">
+  <meta name="description" content="Dare Together — a fun two-player dare wheel.">
+  <title>Dare Together 🎡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="logo">✦ DARE TOGETHER ✦</div>
+      <p>Two players. Thirty dares. One spinning wheel.</p>
+    </header>
+
+    <section class="players panel">
+      <label>Player 1 <input id="player1" maxlength="22" placeholder="Your name"></label>
+      <label>Player 2 <input id="player2" maxlength="22" placeholder="Partner's name"></label>
+    </section>
+
+    <section class="game panel">
+      <div class="turn" id="turnLabel">It's time to play!</div>
+      <div class="wheel-wrap" id="wheelWrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="760" height="760" aria-label="Dare wheel with 30 numbered sections"></canvas>
+        <div class="hub">DARE<span>TOGETHER</span></div>
+      </div>
+      <button id="spinBtn" class="spin">🎡 SPIN THE WHEEL</button>
+      <div class="result" id="result" aria-live="polite">
+        <span class="result-kicker">YOUR DARE WILL APPEAR HERE</span>
+        <strong>Ready when you are ❤️</strong>
+      </div>
+      <div class="actions">
+        <button id="nextBtn" class="secondary" disabled>Next player ↗</button>
+        <button id="againBtn" class="ghost" disabled>Spin again</button>
+      </div>
+      <p class="note">Both players can skip any dare. Keep it kind, safe and fun.</p>
+    </section>
+
+    <section class="list panel">
+      <div class="list-heading">
+        <div><span class="eyebrow">THE CHALLENGES</span><h2>All 30 dares</h2></div>
+        <button id="editBtn" class="small">Edit dares</button>
+      </div>
+      <ol id="dareList" class="dare-list"></ol>
+      <div id="editor" class="editor" hidden>
+        <p>Edit one dare per line. Keep exactly 30 lines.</p>
+        <textarea id="dareEditor" rows="12" spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="saveBtn" class="small">Save changes</button>
+          <button id="cancelBtn" class="ghost small">Cancel</button>
+          <button id="resetBtn" class="ghost small">Reset defaults</button>
+        </div>
+        <p class="note">Your edits stay in this browser on this device.</p>
+      </div>
+    </section>
+    <footer>Made for laughs, memories & good vibes ✨</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
