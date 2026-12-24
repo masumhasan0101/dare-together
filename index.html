@@ -1,63 +1,195 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#130d20">
-  <meta name="description" content="Dare Together — a fun two-player dare wheel.">
-  <title>Dare Together 🎡</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dare Together</title>
+<meta name="theme-color" content="#2B1450">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#2B1450;--coral:#FF5C7A;--gold:#FFC857;--teal:#2EC4B6;--paper:#FFF8F2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito Sans',sans-serif;background:var(--plum);color:var(--paper);min-height:100vh;padding:24px 14px}
+main{max-width:420px;margin:auto;text-align:center}
+h1,h2,button,input{font-family:Fredoka,sans-serif}
+h1{font-size:2.6rem;line-height:1.1}
+p{line-height:1.5;margin:8px 0 14px}
+[hidden]{display:none!important}
+input{width:100%;padding:14px;margin-bottom:12px;border-radius:14px;border:3px solid var(--teal);background:var(--paper);color:var(--plum);font-size:1.1rem;text-align:center}
+#n2{border-color:var(--coral)}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:30px;font-size:1.15rem;font-weight:700;background:var(--gold);color:var(--plum);cursor:pointer}
+button:disabled{opacity:.5}
+button.ghost{background:none;border:2px solid var(--paper);color:var(--paper)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.score{display:flex;gap:10px;margin:14px 0}
+.score div{flex:1;padding:10px;border-radius:14px;background:var(--teal);color:var(--plum);font-weight:700;opacity:.45;overflow-wrap:anywhere}
+.score div:last-child{background:var(--coral)}
+.score div.on{opacity:1;outline:3px solid var(--paper)}
+.wheelbox{position:relative;padding-top:18px}
+.arrow{position:absolute;top:0;left:50%;margin-left:-18px;border:18px solid transparent;border-top:36px solid var(--paper);border-bottom:0;z-index:1;filter:drop-shadow(0 3px 2px #0008)}
+#wheel{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:6px solid var(--paper);transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+#card{margin-top:18px;padding:24px;border-radius:24px;background:var(--paper);color:var(--plum);box-shadow:8px 8px 0 var(--coral)}
+#card h2{font-size:1.6rem}
+#timer{width:auto;padding:10px 24px;background:var(--teal)}
+details{margin-top:28px;text-align:left}
+summary{text-align:center;cursor:pointer}
+li{margin:8px 0 0 22px}
+@media(prefers-reduced-motion:reduce){#wheel{transition:none}}
+</style>
 </head>
 <body>
-  <main class="app">
-    <header class="top">
-      <div class="logo">✦ DARE TOGETHER ✦</div>
-      <p>Two players. Thirty dares. One spinning wheel.</p>
-    </header>
+<main>
+  <h1>Dare Together</h1>
 
-    <section class="players panel">
-      <label>Player 1 <input id="player1" maxlength="22" placeholder="Your name"></label>
-      <label>Player 2 <input id="player2" maxlength="22" placeholder="Partner's name"></label>
-    </section>
+  <section id="start">
+    <p>Two players, one phone. Spin the wheel and do the dare.</p>
+    <input id="n1" placeholder="Player 1 name" maxlength="15" aria-label="Player 1 name">
+    <input id="n2" placeholder="Player 2 name" maxlength="15" aria-label="Player 2 name">
+    <button id="play">Start game</button>
+  </section>
 
-    <section class="game panel">
-      <div class="turn" id="turnLabel">It's time to play!</div>
-      <div class="wheel-wrap" id="wheelWrap">
-        <div class="pointer" aria-hidden="true"></div>
-        <canvas id="wheel" width="760" height="760" aria-label="Dare wheel with 30 numbered sections"></canvas>
-        <div class="hub">DARE<span>TOGETHER</span></div>
+  <section id="game" hidden>
+    <div class="score"><div id="s1"></div><div id="s2"></div></div>
+    <p id="turn" aria-live="polite"></p>
+    <div class="wheelbox">
+      <div class="arrow"></div>
+      <canvas id="wheel" width="800" height="800" aria-label="Dare wheel"></canvas>
+    </div>
+    <button id="spin">Spin</button>
+    <div id="result" hidden>
+      <div id="card" aria-live="polite">
+        <h2 id="dare"></h2>
+        <button id="timer" hidden></button>
       </div>
-      <button id="spinBtn" class="spin">🎡 SPIN THE WHEEL</button>
-      <div class="result" id="result" aria-live="polite">
-        <span class="result-kicker">YOUR DARE WILL APPEAR HERE</span>
-        <strong>Ready when you are ❤️</strong>
-      </div>
-      <div class="actions">
-        <button id="nextBtn" class="secondary" disabled>Next player ↗</button>
-        <button id="againBtn" class="ghost" disabled>Spin again</button>
-      </div>
-      <p class="note">Both players can skip any dare. Keep it kind, safe and fun.</p>
-    </section>
+      <button id="done">Done</button>
+      <button id="skip" class="ghost">Skip this dare</button>
+    </div>
+    <button id="reset" class="ghost">Reset</button>
+  </section>
 
-    <section class="list panel">
-      <div class="list-heading">
-        <div><span class="eyebrow">THE CHALLENGES</span><h2>All 30 dares</h2></div>
-        <button id="editBtn" class="small">Edit dares</button>
-      </div>
-      <ol id="dareList" class="dare-list"></ol>
-      <div id="editor" class="editor" hidden>
-        <p>Edit one dare per line. Keep exactly 30 lines.</p>
-        <textarea id="dareEditor" rows="12" spellcheck="false"></textarea>
-        <div class="actions">
-          <button id="saveBtn" class="small">Save changes</button>
-          <button id="cancelBtn" class="ghost small">Cancel</button>
-          <button id="resetBtn" class="ghost small">Reset defaults</button>
-        </div>
-        <p class="note">Your edits stay in this browser on this device.</p>
-      </div>
-    </section>
-    <footer>Made for laughs, memories & good vibes ✨</footer>
-  </main>
-  <script src="script.js"></script>
+  <section id="end" hidden>
+    <h2 id="winner"></h2>
+    <p id="final"></p>
+    <button id="again">Play again</button>
+  </section>
+
+  <details><summary>See all dares</summary><ol id="all"></ol></details>
+</main>
+<script>
+// [wheel label, full dare, timer seconds]
+const DARES = [
+ ["Funny face","Make a funny face"],["Portrait","Draw a portrait of each other"],
+ ["3 qualities","Tell your partner 3 good qualities"],["Small note","Write a small compliment"],
+ ["Your dream","Share your dream"],["Compliment","Compliment each other"],
+ ["Hold hands","Hold hands for 1 minute (if both agree)",60],["Sweet whisper","Whisper something sweet"],
+ ["Sing a song","Sing your partner’s favourite song"],["Guess favs","Try to guess each other’s favourite things"],
+ ["Joke","Tell a funny joke"],["Eat together","Eat something together"],
+ ["10 jumps","Do 10 jumping jacks together"],["Memory","Say your favourite memory"],
+ ["Heart hands","Make a heart with your hands"],["Stay silent","Stay silent for 1 minute",60],
+ ["Funny dance","Dance in a funny way"],["Best Partner","Write ‘Best Partner’ creatively"],
+ ["Imitate","Imitate each other for 30 seconds",30],["Silly photo","Take a silly photo"],
+ ["Thank you","Say thank you for something"],["Handshake","Create a secret handshake together"]
+];
+const COLORS = ["#FF5C7A","#FFC857","#2EC4B6","#FFF8F2"];
+const $ = id => document.getElementById(id);
+const ctx = $("wheel").getContext("2d");
+let names, score, turn, left, pick, rot = 0, tick, wait;
+
+DARES.forEach(d => { const li = document.createElement("li"); li.textContent = d[1]; $("all").append(li); });
+
+function show(id){ ["start","game","end"].forEach(s => $(s).hidden = s !== id); }
+
+function draw(){
+  const n = left.length, step = 2*Math.PI/n;
+  ctx.clearRect(0,0,800,800);
+  left.forEach((d,i) => {
+    ctx.beginPath(); ctx.moveTo(400,400);
+    ctx.arc(400,400,400,i*step,(i+1)*step); ctx.closePath();
+    let c = i % COLORS.length;
+    if(i === n-1 && c === 0 && n > 1) c = 2; // no matching neighbours
+    ctx.fillStyle = COLORS[c]; ctx.fill();
+    ctx.save(); ctx.translate(400,400); ctx.rotate((i+.5)*step);
+    ctx.fillStyle = "#2B1450"; ctx.font = "700 30px Fredoka, sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(d[0],380,0); ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(400,400,55,0,2*Math.PI);
+  ctx.fillStyle = "#2B1450"; ctx.fill();
+}
+
+function status(){
+  [0,1].forEach(i => {
+    const el = $("s"+(i+1));
+    el.textContent = names[i] + ": " + score[i];
+    el.className = i === turn ? "on" : "";
+  });
+  $("turn").textContent = names[turn] + "’s turn. " + left.length + " dares left.";
+}
+
+function reset(){
+  clearInterval(tick); clearTimeout(wait);
+  score = [0,0]; turn = 0; left = [...DARES]; rot = 0;
+  $("wheel").style.transform = "";
+  $("result").hidden = true; $("spin").disabled = false;
+  status(); draw();
+}
+
+$("spin").onclick = () => {
+  $("spin").disabled = true;
+  pick = Math.floor(Math.random()*left.length);
+  const centre = (pick+.5)*360/left.length;
+  rot += 1800 + (((270 - centre - rot) % 360) + 360) % 360;
+  $("wheel").style.transform = "rotate(" + rot + "deg)";
+  const quick = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  wait = setTimeout(land, quick ? 0 : 4100);
+};
+
+function land(){
+  const d = left[pick];
+  $("dare").textContent = d[1];
+  $("timer").hidden = !d[2];
+  $("timer").disabled = false;
+  $("timer").textContent = "Start " + d[2] + "s timer";
+  $("result").hidden = false;
+  $("result").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+$("timer").onclick = () => {
+  const end = Date.now() + left[pick][2]*1000;
+  $("timer").disabled = true;
+  const run = () => {
+    const s = Math.max(0, Math.ceil((end - Date.now())/1000));
+    $("timer").textContent = s ? s + "s" : "Time’s up!";
+    if(!s){ clearInterval(tick); navigator.vibrate && navigator.vibrate(400); }
+  };
+  run(); tick = setInterval(run, 250);
+};
+
+function move(point){
+  clearInterval(tick);
+  score[turn] += point; turn = 1 - turn;
+  left.splice(pick,1);
+  if(!left.length) return finish();
+  $("result").hidden = true; $("spin").disabled = false;
+  status(); draw();
+}
+
+function finish(){
+  show("end");
+  const [a,b] = score;
+  $("winner").textContent = a === b ? "It’s a tie!" : names[a > b ? 0 : 1] + " wins!";
+  $("final").textContent = names[0] + ": " + a + ", " + names[1] + ": " + b;
+}
+
+$("play").onclick = () => {
+  names = [$("n1").value.trim() || "Player 1", $("n2").value.trim() || "Player 2"];
+  show("game"); reset();
+  document.fonts && document.fonts.load("700 30px Fredoka").then(draw);
+};
+$("done").onclick = () => move(1);
+$("skip").onclick = () => move(0);
+$("reset").onclick = reset;
+$("again").onclick = () => show("start");
+</script>
 </body>
 </html>
